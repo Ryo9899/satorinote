@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>satorinote</title>
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                display: flex;
+                height: 100vh;
+                font-family: sans-serif;
+            }
+
+            textarea {
+                width: 50%;
+                height: 100%;
+                padding: 1rem;
+                font-size: 1rem;
+                font-family: monospace;
+                border: none;
+                border-right: 1px solid #ccc;
+                resize: none;
+                outline: none;
+            }
+
+            #preview {
+                width: 50%;
+                height: 100%;
+                padding: 1rem;
+                overflow-y: auto;
+            }
+        </style>
+    </head>
+    <body>
+        <textarea
+            id="editor"
+            placeholder="ここに Markdown を入力..."
+        ></textarea>
+        <div id="preview"></div>
+
+        <script>
+            const editor = document.getElementById("editor");
+            const preview = document.getElementById("preview");
+
+            // TODO: WebSocket の処理をここに書く
+            // WebSocketに接続
+            const url = "ws://localhost:8080/note";
+            const ws = new WebSocket(url);
+            // 入力があったとき
+            // textareaの中身をsendする
+            editor.addEventListener("input", () => {
+                ws.send(editor.value); // editor.value が textarea の中身
+            });
+
+            // WebSocketからメッセージを受信したとき
+            // textareaの中身を受信したテキストで上書きする
+            // divの中身をmarked.parse(受信テキスト)で上書き
+            ws.onmessage = (event) => {
+                editor.value = event.data; // textarea を上書き
+                preview.innerHTML = marked.parse(event.data); // プレビューを更新
+            };
+        </script>
+    </body>
+</html>
